@@ -1,6 +1,6 @@
-#include <Arduino.h>
 #include <M5Unified.h>
 #include <esp_now.h>
+#include <esp_WiFi.h>
 #include <WiFi.h>
 
 //使用マイコン　M5AtomS3
@@ -43,7 +43,8 @@ joystick_data joyData;
 }
 
 void setup() {
-  M5.begin();
+  auto cfg = M5.config();
+  M5.begin(cfg);
   M5.Display.setTextSize(2.0);
   M5.Display.setTextColor(WHITE);
 
@@ -71,9 +72,9 @@ void setup() {
 
   //送信先を登録
   //targetAddressには送信先のMAC Addressが格納されていて、この値をpeerInfoにコピーしている。
-  //esp_now_peer_info_t peerInfo = {};
+  esp_now_peer_info_t peerInfo = {};
   memcpy(peerInfo.peer_addr, mac_addr, 6);
-  peerInfo.channel = 0; //Wi-Fiのチャンネル
+  peerInfo.channel = 8; //Wi-Fiのチャンネル
   peerInfo.encrypt = false; //暗号化する　しない
 
   //esp_now_add_peer()を呼び出すことで、送信先のアドレスを登録する。
@@ -96,9 +97,8 @@ void loop() {
   //アナログ信号を送信
   joyData.x = analogRead(X_Pin);
   joyData.y = analogRead(Y_Pin);
-  //joyData.button = M5.BtnA.isPressed() ? 1 : 0;
 
-  esp_err_t result = esp_now_send(mac_addr, (uint8_t *) &data, sizeof(data));
+  esp_err_t result = esp_now_send(mac_addr, (uint8_t *) &joyData, sizeof(joyData));
 
   if (result == ESP_OK) {
     Serial.println("Sent with success");
