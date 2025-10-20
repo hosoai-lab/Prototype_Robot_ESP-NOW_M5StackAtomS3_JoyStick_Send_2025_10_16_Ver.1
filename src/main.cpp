@@ -12,9 +12,9 @@ const int X_Pin = 7;
 const int Y_Pin = 8;
 
 //X軸方向の読み取り値の変数を整数型に
-int X_POS;
+int X_POSITION;
 //Y軸方向の読み取り値の変数を整数型に
-int Y_POS;
+int Y_POSITION;
 
 typedef struct {
   int x;
@@ -47,8 +47,8 @@ void setup() {
   M5.Display.setTextSize(2.0);
   M5.Display.setTextColor(WHITE);
 
-  X_POS = analogRead(X_Pin);
-  Y_POS = analogRead(Y_Pin);
+  X_POSITION = analogRead(X_Pin);
+  Y_POSITION = analogRead(Y_Pin);
 
   //Wi-FiモードをWIFI_STAに変更
   //WIFi.mode()の引数にWIFI_STAを指定することで、
@@ -92,6 +92,7 @@ void setup() {
 void loop() {
   M5.update();
 
+  //アナログ信号を送信
   joyData.x = analogRead(X_Pin);
   joyData.y = analogRead(Y_Pin);
 
