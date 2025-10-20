@@ -16,15 +16,17 @@ int X_POS;
 //Y軸方向の読み取り値の変数を整数型に
 int Y_POS;
 
-//送信先のMAC Addressを入力
-  uint8_t mac_addr[] = {0X2C, 0XBC, 0XBB, 0X82, 0XC6,0X38};
-  uint8_t data[4];
+typedef struct {
+  int x;
+  int y;
+  uint8_t button;
+} joystick_data;
 
-  //送信データの構造体
-  struct ControlData{
-    uint8_t x_direction;
-    uint8_t y_direction;
-  };
+joystick_data joyData;
+
+//送信先のMAC Addressを入力
+  uint8_t mac_addr[] = {0X2C, 0XBC, 0XBB, 0X82, 0XC6, 0X38};
+  uint8_t data[4];
 
   //ピア（送信先）の情報を保持するための変数。
   esp_now_peer_info_t peerInfo;
@@ -40,24 +42,13 @@ int Y_POS;
     M5.Lcd.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
 }
 
-  //ESP-NOWでデータを送信するための関数を定義している。
-  //上で定義しているControlDataに値をセットしてesp_now_send()関数に
-  //渡してあげることでESP-NOWデータを送信することができる。
-  void sendControlData(){
-    ControlData data = {
-      .x_direction = 1,
-      .y_direction = 2
-    };
-
-    esp_now_send(mac_addr, (uint8_t*)&data, sizeof(data));
-
-  }
-
-
 void setup() {
   M5.begin();
   M5.Display.setTextSize(2.0);
   M5.Display.setTextColor(WHITE);
+
+  X_POS = analogRead(X_Pin);
+  Y_POS = analogRead(Y_Pin);
 
   //Wi-FiモードをWIFI_STAに変更
   //WIFi.mode()の引数にWIFI_STAを指定することで、
@@ -101,15 +92,8 @@ void setup() {
 void loop() {
   M5.update();
 
-  //X軸方向のアナログ値を読み取る
-  X_POS = map(analogRead(X_Pin), -1023, 1023, -255, 255);
-  //Y軸方向のアナログ値を読み取る
-  Y_POS = map(analogRead(Y_Pin), -1023, 1023, -255, 255);
-
-  data[0] = lowByte(X_POS);
-  data[1] = highByte(X_POS);
-  data[2] = lowByte(Y_POS);
-  data[3] = highByte(Y_POS);
+  joyData.x = analogRead(X_Pin);
+  joyData.y = analogRead(Y_Pin);
 
   esp_err_t result = esp_now_send(mac_addr, (uint8_t *) &data, sizeof(data));
 
