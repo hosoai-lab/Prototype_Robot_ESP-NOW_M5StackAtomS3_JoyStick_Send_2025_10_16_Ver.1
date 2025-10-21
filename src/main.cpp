@@ -1,6 +1,6 @@
 #include <M5Unified.h>
 #include <esp_now.h>
-#include <esp_WiFi.h>
+#include <esp_wifi.h>
 #include <WiFi.h>
 
 //使用マイコン　M5AtomS3
@@ -26,7 +26,7 @@ joystick_data joyData;
 
 //送信先のMAC Addressを入力
   uint8_t mac_addr[] = {0X2C, 0XBC, 0XBB, 0X82, 0XC6, 0X38};
-  uint8_t data[4];
+  //uint8_t data[4];
 
   //ピア（送信先）の情報を保持するための変数。
   esp_now_peer_info_t peerInfo;
@@ -38,11 +38,16 @@ joystick_data joyData;
     Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
     M5.Display.setTextSize(2.0);
     M5.Display.setTextColor(WHITE);
-    M5.Lcd.setCursor(0,0);
-    M5.Lcd.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
+    M5.Display.setCursor(0,0);
+    if (status != ESP_NOW_SEND_SUCCESS){
+      M5.Display.println("Delivery Success");
+    }else{
+      M5.Display.println("Delivery Fail ");
+    }
 }
 
 void setup() {
+  //設定用の構造体を代入
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setTextSize(2.0);
@@ -72,9 +77,12 @@ void setup() {
 
   //送信先を登録
   //targetAddressには送信先のMAC Addressが格納されていて、この値をpeerInfoにコピーしている。
-  esp_now_peer_info_t peerInfo = {};
+  //memset=メモリ領域sの先頭からnバイトを文字cに設定する関数
+  //memset(void *s,int c, seizof n);
+  //s=メモリ領域のポインタ、c=メモリ領域に設定する文字、n=文字cを設定するバイト数
+  memset(&peerInfo, 0, sizeof(peerInfo));
   memcpy(peerInfo.peer_addr, mac_addr, 6);
-  peerInfo.channel = 8; //Wi-Fiのチャンネル
+  peerInfo.channel = 0; //Wi-Fiのチャンネル
   peerInfo.encrypt = false; //暗号化する　しない
 
   //esp_now_add_peer()を呼び出すことで、送信先のアドレスを登録する。
