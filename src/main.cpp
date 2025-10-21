@@ -36,13 +36,13 @@ joystick_data joyData;
   void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status){
     Serial.print("\r\nLast Packet Send Status:\t");
     Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
-    M5.Display.setTextSize(2.0);
-    M5.Display.setTextColor(WHITE);
-    M5.Display.setCursor(0,0);
-    if (status != ESP_NOW_SEND_SUCCESS){
-      M5.Display.println("Delivery Success");
+    M5.Lcd.setTextSize(2.0);
+    M5.Lcd.setTextColor(WHITE);
+    M5.Lcd.setCursor(0,0);
+    if (status == ESP_NOW_SEND_SUCCESS){
+      M5.Lcd.println("Delivery Success");
     }else{
-      M5.Display.println("Delivery Fail ");
+      M5.Lcd.println("Delivery Fail ");
     }
 }
 
@@ -72,7 +72,12 @@ void setup() {
   //esp_now_init()を呼び出すことでESP-NOWを初期化している。
   if(esp_now_init() != ESP_OK){
     Serial.println("Error initializing ESP-NOW");
-    return;
+    M5.Lcd.println("Error initializing ESP-NOW");
+  }else{
+    Serial.println("Success ESP-NOW");
+    M5.Lcd.println("Success ESP-NOW");
+    delay(2500);
+    ESP.restart();
   }
 
   //送信先を登録
