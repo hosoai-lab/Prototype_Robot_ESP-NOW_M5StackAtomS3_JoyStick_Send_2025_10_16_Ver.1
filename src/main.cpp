@@ -39,6 +39,9 @@ joystick_data joyData;
     M5.Lcd.setTextSize(2.0);
     M5.Lcd.setTextColor(WHITE);
     M5.Lcd.setCursor(0,0);
+
+    M5.Display.fillScreen(BLACK);
+
     if (status == ESP_NOW_SEND_SUCCESS){
       M5.Lcd.println("Delivery Success");
     }else{
@@ -72,12 +75,8 @@ void setup() {
   //esp_now_init()を呼び出すことでESP-NOWを初期化している。
   if(esp_now_init() != ESP_OK){
     Serial.println("Error initializing ESP-NOW");
-    M5.Lcd.println("Error initializing ESP-NOW");
   }else{
     Serial.println("Success ESP-NOW");
-    M5.Lcd.println("Success ESP-NOW");
-    delay(2500);
-    ESP.restart();
   }
 
   //送信先を登録
@@ -85,7 +84,7 @@ void setup() {
   //memset=メモリ領域sの先頭からnバイトを文字cに設定する関数
   //memset(void *s,int c, seizof n);
   //s=メモリ領域のポインタ、c=メモリ領域に設定する文字、n=文字cを設定するバイト数
-  memset(&peerInfo, 0, sizeof(peerInfo));
+  //memset(&peerInfo, 0, sizeof(peerInfo));
   memcpy(peerInfo.peer_addr, mac_addr, 6);
   peerInfo.channel = 0; //Wi-Fiのチャンネル
   peerInfo.encrypt = false; //暗号化する　しない
